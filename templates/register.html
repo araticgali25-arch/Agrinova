@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Farmer Registration | AgriConnect AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background:
+                linear-gradient(
+                    115deg,
+                    rgba(5, 34, 21, 0.88),
+                    rgba(12, 68, 39, 0.65),
+                    rgba(12, 48, 29, 0.45)
+                ),
+                url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=90")
+                center center / cover fixed no-repeat;
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 18px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 490px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.7);
+            box-shadow: 0 25px 80px rgba(0,0,0,0.32);
+            animation: cardEnter 0.7s ease;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .brand-icon {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #e8f5e9, #fff2d9);
+            font-size: 45px;
+            box-shadow: 0 8px 22px rgba(30,90,50,0.10);
+        }
+
+        .auth-card h1 {
+            text-align: center;
+            color: #164b32;
+            font-size: 29px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718078;
+            line-height: 1.7;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .role-wrapper {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .role-label {
+            display: inline-block;
+            padding: 9px 20px;
+            border-radius: 30px;
+            color: #a45e0a;
+            background: #fff1db;
+            border: 1px solid #f4d7a8;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: capitalize;
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 18px;
+            background: #fff0ed;
+            border-left: 4px solid #d85b48;
+            border-radius: 8px;
+            color: #a83d30;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 21px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            color: #244b35;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 52px;
+            padding: 12px 15px 12px 48px;
+            border: 1.5px solid #dce7dd;
+            border-radius: 12px;
+            background: #f8fbf8;
+            outline: none;
+            color: #243b2c;
+            font-size: 14px;
+            transition: all 0.25s ease;
+        }
+
+        .form-group input:focus {
+            border-color: #218653;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(33,134,83,0.10);
+        }
+
+        .form-group input::placeholder {
+            color: #a1aca3;
+        }
+
+        .password-note {
+            display: block;
+            color: #839087;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .register-button {
+            width: 100%;
+            height: 54px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(110deg, #176b45, #238b55);
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 9px 22px rgba(23,107,69,0.22);
+            transition: all 0.25s ease;
+        }
+
+        .register-button:hover {
+            background: linear-gradient(110deg, #105235, #176b45);
+            transform: translateY(-3px);
+            box-shadow: 0 13px 26px rgba(23,107,69,0.28);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #748078;
+            font-size: 14px;
+        }
+
+        .auth-footer a {
+            color: #176b45;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            color: #e69b32;
+        }
+
+        .back-home {
+            display: block;
+            width: fit-content;
+            margin: 20px auto 0;
+            color: #55715e;
+            font-size: 13px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-home:hover {
+            color: #176b45;
+        }
+
+        .bottom-note {
+            text-align: center;
+            color: #89968c;
+            font-size: 11px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #edf1ed;
+        }
+
+        @media (max-width: 520px) {
+            .auth-card {
+                padding: 30px 22px;
+                border-radius: 19px;
+            }
+
+            .auth-card h1 {
+                font-size: 25px;
+            }
+
+            body {
+                background-attachment: scroll;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <div class="brand-icon">🌾</div>
+
+        <h1>Join AgriConnect AI</h1>
+
+        <p class="subtitle">
+            Your journey towards smarter agriculture
+            and better market opportunities starts here.
+        </p>
+
+        <div class="role-wrapper">
+            <span class="role-label">
+                Registering as {{ role }}
+            </span>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">👤</span>
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="mobile">Mobile Number</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">📱</span>
+                    <input
+                        type="tel"
+                        id="mobile"
+                        name="mobile"
+                        placeholder="Enter 10-digit mobile number"
+                        pattern="[0-9]{10}"
+                        maxlength="10"
+                        inputmode="numeric"
+                        autocomplete="tel"
+                        required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create your password"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required>
+                </div>
+                <span class="password-note">
+                    Use at least 8 characters.
+                </span>
+            </div>
+
+            <button type="submit" class="register-button">
+                Create My Account →
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login Here</a>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-home">
+            ← Back to AgriConnect Home
+        </a>
+
+        <div class="bottom-note">
+            🌱 AgriConnect AI — Empowering Farmers Through Technology
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

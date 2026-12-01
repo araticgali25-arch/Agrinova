@@ -1,0 +1,820 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriConnect AI | Farmer Marketplace</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* HOMEPAGE HERO BACKGROUND */
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            min-height: 570px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 35px;
+            padding: 75px 7%;
+            color: white;
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(8, 38, 24, 0.94) 0%,
+                    rgba(10, 54, 31, 0.78) 55%,
+                    rgba(10, 54, 31, 0.28) 100%
+                ),
+                url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=85")
+                center/cover no-repeat;
+            border-radius: 0;
+        }
+
+        .hero-content,
+        .hero-image {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content {
+            max-width: 650px;
+        }
+
+        .hero .tagline {
+            display: inline-block;
+            color: #ffd18b;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            color: white;
+            font-size: clamp(38px, 5vw, 64px);
+            line-height: 1.12;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: #ffbd59;
+        }
+
+        .hero .description {
+            max-width: 560px;
+            color: #edf5ee;
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .hero-buttons a {
+            display: inline-block;
+            padding: 14px 24px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.25s ease;
+        }
+
+        .hero-buttons .primary {
+            background: #f2a43a;
+            color: #172c1d;
+        }
+
+        .hero-buttons .primary:hover {
+            background: #ffc46e;
+            transform: translateY(-3px);
+        }
+
+        .hero-buttons .secondary {
+            color: white;
+            border: 1px solid rgba(255,255,255,0.8);
+            background: rgba(255,255,255,0.10);
+        }
+
+        .hero-buttons .secondary:hover {
+            background: white;
+            color: #174c35;
+            transform: translateY(-3px);
+        }
+
+        .hero-image {
+            width: min(340px, 35%);
+            flex-shrink: 0;
+        }
+
+        .image-card {
+            padding: 30px;
+            text-align: center;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 20px;
+            background: rgba(255,255,255,0.14);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.18);
+        }
+
+        .image-symbol {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .image-card h3 {
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .image-card p {
+            color: #edf5ee;
+            line-height: 1.7;
+        }
+
+        /* FEATURE SECTION */
+        .features {
+            padding: 75px 7%;
+            background: #f5f8f4;
+            text-align: center;
+        }
+
+        .features h2,
+        .market-section h2 {
+            color: #174c35;
+            font-size: 32px;
+        }
+
+        .section-description {
+            color: #657469;
+            margin: 12px 0 35px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 35px;
+        }
+
+        .feature-card {
+            padding: 28px 22px;
+            background: white;
+            border: 1px solid #e4ece5;
+            border-radius: 16px;
+            box-shadow: 0 7px 24px rgba(20,60,35,0.06);
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 30px rgba(20,60,35,0.12);
+        }
+
+        .feature-card > div {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #174c35;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #657469;
+            line-height: 1.65;
+        }
+
+        /* MARKETPLACE INTRO */
+        .market-section {
+            padding: 65px 20px;
+            text-align: center;
+            color: white;
+            background:
+                linear-gradient(rgba(13,66,39,0.91), rgba(13,66,39,0.91)),
+                url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80")
+                center/cover no-repeat;
+        }
+
+        .market-section h2 {
+            color: white;
+            margin-bottom: 12px;
+        }
+
+        .market-section p {
+            color: #edf5ee;
+        }
+
+        /* PUBLIC AI ASSISTANT */
+        .public-ai-section {
+            padding: 70px 20px;
+            background: #eef5ef;
+        }
+
+        .public-ai-card {
+            max-width: 780px;
+            margin: auto;
+            padding: 35px;
+            background: white;
+            border: 1px solid #e1ebe2;
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(20,60,35,0.09);
+        }
+
+        .public-ai-card h2 {
+            color: #176b45;
+            margin-bottom: 10px;
+        }
+
+        .public-ai-card > p {
+            color: #657469;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .public-ai-card select,
+        .public-ai-card textarea {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            margin: 12px 0;
+            border: 1px solid #d5dfd6;
+            border-radius: 10px;
+            font: inherit;
+        }
+
+        .public-ai-card textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .public-ai-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .public-ai-buttons button {
+            padding: 13px 18px;
+            border: none;
+            border-radius: 9px;
+            background: #176b45;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .public-ai-buttons button:hover {
+            background: #104d31;
+        }
+
+        .public-ai-buttons button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #publicAiAnswer {
+            margin-top: 20px;
+            padding: 18px;
+            min-height: 50px;
+            background: #f3f7f4;
+            border-radius: 10px;
+            color: #34483a;
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        /* MOBILE RESPONSIVENESS */
+        @media (max-width: 850px) {
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 60px 7%;
+            }
+
+            .hero-image {
+                width: 100%;
+                max-width: 380px;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                min-height: auto;
+                padding: 55px 22px;
+                background-position: center;
+            }
+
+            .hero h1 {
+                font-size: 39px;
+            }
+
+            .hero-buttons a {
+                width: 100%;
+                box-sizing: border-box;
+                text-align: center;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .public-ai-card {
+                padding: 23px;
+            }
+
+            .public-ai-buttons button {
+                flex: 1 1 100%;
+            }
+        }
+/* MODERN STICKY NAVIGATION */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 17px 5%;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px rgba(20, 60, 35, 0.08);
+}
+
+header .logo {
+    color: #174c35;
+    font-size: 24px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+header .logo span {
+    color: #e69b32;
+}
+
+header nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+header nav a {
+    color: #34483a;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+header nav a:hover {
+    color: #e69b32;
+}
+
+.nav-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+}
+
+.nav-buttons a {
+    display: inline-block;
+    padding: 10px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.nav-buttons .login {
+    color: #174c35;
+    border: 1px solid #174c35;
+    background: white;
+}
+
+.nav-buttons .register {
+    color: white;
+    background: #176b45;
+}
+
+.nav-buttons a:hover {
+    transform: translateY(-2px);
+    opacity: 0.88;
+}
+
+@media (max-width: 900px) {
+    header {
+        justify-content: center;
+    }
+
+    header nav {
+        gap: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 15px;
+        gap: 14px;
+    }
+
+    header nav {
+        width: 100%;
+        gap: 14px;
+    }
+
+    header nav a {
+        font-size: 13px;
+    }
+
+    .nav-buttons {
+        justify-content: center;
+    }
+
+    .nav-buttons a {
+        font-size: 12px;
+        padding: 9px 11px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🌾 AgriConnect <span>AI</span></div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="#marketplace">Marketplace</a>
+        <a href="#features">Features</a>
+        <a href="#public-ai">AI Assistant</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <div class="nav-buttons">
+        <a href="{{ url_for('login') }}" class="login">Login</a>
+
+        <a href="{{ url_for('register', role='farmer') }}"
+           class="register">Farmer Register</a>
+
+        <a href="{{ url_for('register', role='buyer') }}"
+           class="register">Buyer Register</a>
+    </div>
+</header>
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+        <p class="tagline">SMART AGRICULTURE • SMART FUTURE</p>
+
+        <h1>
+            Sell Directly.<br>
+            Get Better Prices.<br>
+            <span>Grow Together.</span>
+        </h1>
+
+        <p class="description">
+            Connect farmers directly with buyers through
+            intelligent agricultural trading and competitive bidding.
+            Discover better market opportunities with AgriConnect AI.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="#marketplace" class="primary">
+                Explore Marketplace
+            </a>
+
+            <a href="{{ url_for('register', role='farmer') }}"
+               class="secondary">
+                Join as Farmer
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-image">
+        <div class="image-card">
+            <div class="image-symbol">🌾</div>
+            <h3>Smart Agricultural Marketplace</h3>
+            <p>
+                Connecting India's farmers with buyers,
+                better prices and new opportunities.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="features">
+    <h2>Everything Farmers Need</h2>
+
+    <p class="section-description">
+        One intelligent platform for agricultural trading.
+    </p>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <div>🛒</div>
+            <h3>Direct Marketplace</h3>
+            <p>
+                Connect farmers with buyers without
+                unnecessary intermediaries.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div>📈</div>
+            <h3>Live Bidding</h3>
+            <p>
+                Allow multiple buyers to compete
+                for agricultural products.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div>🤖</div>
+            <h3>AI Assistant</h3>
+            <p>
+                Get intelligent crop-selling and
+                market recommendations.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div>🎁</div>
+            <h3>Farmer Rewards</h3>
+            <p>
+                Earn reward points through
+                platform participation.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div>🌐</div>
+            <h3>Multilingual Support</h3>
+            <p>
+                Access agricultural services
+                in Indian languages.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div>💳</div>
+            <h3>Buyer Wallet</h3>
+            <p>
+                Manage prepaid balances and
+                eligible purchases.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- MARKETPLACE INTRO -->
+<section id="marketplace" class="market-section">
+    <h2>Welcome to AgriConnect AI</h2>
+    <p>
+        Where technology connects farmers to opportunities.
+    </p>
+</section>
+
+<!-- PUBLIC AI ASSISTANT -->
+<section id="public-ai" class="public-ai-section">
+    <div class="public-ai-card">
+
+        <h2>🤖 AgriConnect AI Assistant</h2>
+
+        <p>
+            Ask questions about farming, crop prices,
+            markets, bidding and AgriConnect.
+        </p>
+
+        <select id="publicAiLanguage">
+            <option value="English">English</option>
+            <option value="Kannada">Kannada</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Telugu">Telugu</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Malayalam">Malayalam</option>
+            <option value="Marathi">Marathi</option>
+            <option value="Bengali">Bengali</option>
+            <option value="Gujarati">Gujarati</option>
+            <option value="Punjabi">Punjabi</option>
+            <option value="Urdu">Urdu</option>
+            <option value="Odia">Odia</option>
+            <option value="Assamese">Assamese</option>
+            <option value="Nepali">Nepali</option>
+            <option value="Sanskrit">Sanskrit</option>
+        </select>
+
+        <textarea
+            id="publicAiQuestion"
+            placeholder="Type your agriculture question or use the microphone..."
+            maxlength="1000"></textarea>
+
+        <div class="public-ai-buttons">
+            <button type="button" id="publicAiMic">
+                🎤 Speak Question
+            </button>
+
+            <button type="button" id="publicAiAsk">
+                Ask AgriConnect AI
+            </button>
+
+            <button type="button" id="publicAiStop">
+                Stop Speaking
+            </button>
+        </div>
+
+        <div id="publicAiAnswer" aria-live="polite">
+            Your AI answer will appear here.
+        </div>
+
+    </div>
+</section>
+
+<footer id="about">
+    <h3>🌾 AgriConnect AI</h3>
+    <p>Empowering Farmers Through Intelligent Digital Agriculture.</p>
+    <p>© 2026 AgriConnect AI</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const questionBox = document.getElementById("publicAiQuestion");
+    const languageBox = document.getElementById("publicAiLanguage");
+    const answerBox = document.getElementById("publicAiAnswer");
+    const askButton = document.getElementById("publicAiAsk");
+    const micButton = document.getElementById("publicAiMic");
+    const stopButton = document.getElementById("publicAiStop");
+
+    const locales = {
+        English: "en-IN",
+        Kannada: "kn-IN",
+        Hindi: "hi-IN",
+        Telugu: "te-IN",
+        Tamil: "ta-IN",
+        Malayalam: "ml-IN",
+        Marathi: "mr-IN",
+        Bengali: "bn-IN",
+        Gujarati: "gu-IN",
+        Punjabi: "pa-IN",
+        Urdu: "ur-IN",
+        Odia: "or-IN",
+        Assamese: "as-IN",
+        Nepali: "ne-NP",
+        Sanskrit: "sa-IN"
+    };
+
+    if (!questionBox || !languageBox || !answerBox ||
+        !askButton || !micButton || !stopButton) {
+        console.error("AgriConnect AI: Required HTML element is missing.");
+        return;
+    }
+
+    askButton.addEventListener("click", async function () {
+
+        const question = questionBox.value.trim();
+
+        if (!question) {
+            answerBox.textContent = "Please enter your question.";
+            return;
+        }
+
+        askButton.disabled = true;
+        askButton.textContent = "Thinking...";
+        answerBox.textContent = "Connecting to AgriConnect AI...";
+
+        try {
+            const response = await fetch("/public-ai", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    question: question,
+                    language: languageBox.value
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                answerBox.textContent =
+                    data.answer || "AI request failed.";
+                return;
+            }
+
+            answerBox.textContent = data.answer;
+
+            if ("speechSynthesis" in window && data.answer) {
+                window.speechSynthesis.cancel();
+
+                const speech =
+                    new SpeechSynthesisUtterance(data.answer);
+
+                speech.lang =
+                    locales[languageBox.value] || "en-IN";
+
+                window.speechSynthesis.speak(speech);
+            }
+
+        } catch (error) {
+            console.error(error);
+            answerBox.textContent =
+                "Unable to connect. Please try again.";
+
+        } finally {
+            askButton.disabled = false;
+            askButton.textContent = "Ask AgriConnect AI";
+        }
+    });
+
+    micButton.addEventListener("click", function () {
+
+        const Recognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!Recognition) {
+            answerBox.textContent =
+                "Voice input is not supported in this browser.";
+            return;
+        }
+
+        const recognition = new Recognition();
+
+        recognition.lang =
+            locales[languageBox.value] || "en-IN";
+
+        recognition.interimResults = false;
+
+        micButton.disabled = true;
+        micButton.textContent = "Listening...";
+
+        recognition.onresult = function (event) {
+            questionBox.value =
+                event.results[0][0].transcript;
+        };
+
+        recognition.onerror = function (event) {
+            answerBox.textContent =
+                "Microphone error: " + event.error;
+        };
+
+        recognition.onend = function () {
+            micButton.disabled = false;
+            micButton.textContent = "🎤 Speak Question";
+        };
+
+        try {
+            recognition.start();
+        } catch (error) {
+            micButton.disabled = false;
+            micButton.textContent = "🎤 Speak Question";
+            answerBox.textContent =
+                "Could not start microphone.";
+        }
+    });
+
+    stopButton.addEventListener("click", function () {
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

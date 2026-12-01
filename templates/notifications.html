@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | AgriConnect AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            color: #24352b;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #176b45;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #68766e;
+            margin-bottom: 25px;
+        }
+
+        .notification {
+            background: white;
+            padding: 20px;
+            margin-bottom: 14px;
+            border-radius: 12px;
+            border-left: 5px solid #f4a261;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .notification p {
+            margin: 0 0 10px;
+            line-height: 1.6;
+        }
+
+        .notification small {
+            color: #78847c;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 11px 20px;
+            color: white;
+            background: #176b45;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🔔 Notifications</h1>
+
+    <p class="subtitle">
+        Stay updated about your crop listings and bids.
+    </p>
+
+    {% if notifications %}
+
+        {% for item in notifications %}
+
+        <div class="notification">
+            <p>🔔 {{ item.message }}</p>
+            <small>{{ item.created_at }}</small>
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No notifications yet</h3>
+            <p>New bid updates will appear here.</p>
+        </div>
+
+    {% endif %}
+
+    {% if session.get("role") == "farmer" %}
+        <a class="back" href="{{ url_for('farmer_dashboard') }}">
+            Back to Dashboard
+        </a>
+    {% else %}
+        <a class="back" href="{{ url_for('buyer_dashboard') }}">
+            Back to Dashboard
+        </a>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

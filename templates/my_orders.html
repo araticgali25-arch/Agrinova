@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | AgriConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6f4;
+            color: #24332b;
+        }
+
+        header {
+            background: #183d32;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 24px;
+            margin: 18px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000c;
+        }
+
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .tracking {
+            color: #28734d;
+            font-weight: bold;
+        }
+
+        .status {
+            background: #e4f5e9;
+            color: #247342;
+            padding: 7px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .button {
+            display: inline-block;
+            background: #28734d;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 12px;
+        }
+
+        @media(max-width: 600px) {
+            .order-row { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌾 AgriConnect</h2>
+
+    <nav>
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <a href="{{ url_for('home') }}">Home</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>📦 My Orders</h1>
+    <p>View your purchases and track your orders.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <div class="order-row">
+                <h3>Order #{{ order.id }}</h3>
+
+                <span class="status">
+                    {{ order.order_status }}
+                </span>
+            </div>
+
+            <p>
+                <strong>Tracking ID:</strong>
+                <span class="tracking">
+                    {{ order.tracking_code }}
+                </span>
+            </p>
+
+            <p>
+                <strong>Order Date:</strong>
+                {{ order.created_at }}
+            </p>
+
+            <p>
+                <strong>Total:</strong>
+                ₹{{ "%.2f"|format(order.total_amount) }}
+            </p>
+
+            <p>
+                <strong>Discount:</strong>
+                ₹{{ "%.2f"|format(order.discount_amount) }}
+            </p>
+
+            <h3>
+                Final Amount:
+                ₹{{ "%.2f"|format(order.final_amount) }}
+            </h3>
+
+            <a class="button"
+               href="{{ url_for('track_order') }}">
+                Track Order
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h2>No Orders Yet</h2>
+            <p>Your purchased products will appear here.</p>
+
+            <a class="button"
+               href="{{ url_for('marketplace') }}">
+                Explore Marketplace
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

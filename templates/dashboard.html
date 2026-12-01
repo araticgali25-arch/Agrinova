@@ -1,0 +1,589 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ role|title }} Dashboard | AgriConnect AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f4;
+            color: #26352c;
+        }
+
+        header {
+            background: #123c2b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #f5a623;
+        }
+
+        .register {
+            background: #f5a623;
+            color: #183b2c;
+            text-decoration: none;
+            padding: 11px 23px;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .dashboard {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+
+        .dashboard h1 {
+            font-size: 32px;
+            color: #123c2b;
+            margin-bottom: 10px;
+        }
+
+        .dashboard > p {
+            color: #68776d;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #123c2b;
+            margin: 25px 0 15px;
+            font-size: 24px;
+        }
+
+        .dashboard-link {
+            display: inline-block;
+            background: #176b45;
+            color: white;
+            text-decoration: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 12px 0 25px;
+            transition: 0.3s;
+        }
+
+        .dashboard-link:hover {
+            background: #104c31;
+            transform: translateY(-2px);
+        }
+
+        .ai-section {
+            background: #e7f2eb;
+            border: 1px solid #cbded0;
+            padding: 22px;
+            border-radius: 13px;
+            margin: 20px 0;
+        }
+
+        .ai-section h2 {
+            margin-top: 0;
+        }
+
+        .ai-section p {
+            color: #56645a;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .ai-section .dashboard-link {
+            margin-bottom: 0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 23px;
+            margin-top: 25px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+            border: 1px solid #e5eee7;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .feature-card h3 {
+            color: #176b45;
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card p {
+            margin: 11px 0;
+            line-height: 1.5;
+            color: #56645a;
+        }
+
+        .feature-card .dashboard-link {
+            margin: 12px 0 0;
+        }
+
+        .market-search {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0 30px;
+        }
+
+        .market-search input,
+        .market-search select {
+            flex: 1;
+            min-width: 180px;
+            padding: 14px;
+            border: 1px solid #ccd8cf;
+            border-radius: 8px;
+            background: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .market-search input:focus,
+        .market-search select:focus {
+            border-color: #176b45;
+        }
+
+        .market-search button {
+            background: #176b45;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .market-search button:hover {
+            background: #104c31;
+        }
+
+        .clear-filter {
+            padding: 13px;
+            color: #176b45;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .crop-price {
+            color: #176b45 !important;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .message {
+            background: #e3f5e8;
+            color: #176b45;
+            padding: 13px;
+            margin: 12px 0;
+            border-radius: 7px;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            color: #68776d;
+            grid-column: 1 / -1;
+        }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: #718078;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard {
+                width: 92%;
+                margin: 25px auto;
+            }
+
+            .dashboard h1 {
+                font-size: 25px;
+            }
+
+            header {
+                padding: 16px 5%;
+            }
+
+            .market-search {
+                flex-direction: column;
+            }
+
+            .market-search input,
+            .market-search select,
+            .market-search button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🌾 AgriConnect <span>AI</span></div>
+
+    <a href="{{ url_for('logout') }}" class="register">
+        Logout
+    </a>
+</header>
+
+<section class="dashboard">
+
+    <h1>Welcome, {{ session.full_name }}!</h1>
+    <p>{{ role|title }} Dashboard</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if role == 'farmer' %}
+
+        <h2>🌾 Your Agricultural Listings</h2>
+
+        <a href="{{ url_for('add_crop') }}" class="dashboard-link">
+            + Add New Crop
+        </a>
+
+        <a href="{{ url_for('farmer_bids') }}" class="dashboard-link">
+            📩 Manage Buyer Bids
+        </a>
+
+<a href="{{ url_for('marketplace') }}"
+   class="dashboard-link">
+    🛍️ Open AgriStore Marketplace
+</a>
+
+<a href="{{ url_for('view_cart') }}"
+   class="dashboard-link">
+    🛒 My Shopping Cart
+</a>
+
+<a href="{{ url_for('track_order') }}" class="dashboard-link">
+    📦 Track My Order
+</a>
+
+        <h2>🤖 AI Agricultural Services</h2>
+
+        <div class="ai-section">
+
+            <h2>AgriConnect AI Farming Assistant</h2>
+
+            <p>
+                Ask agricultural questions, understand crop selling,
+                learn about bidding procedures and get guidance
+                using AgriConnect AI.
+            </p>
+
+            <a href="{{ url_for('ai_assistant') }}"
+               class="dashboard-link">
+                🤖 Open AI Farming Assistant
+            </a>
+
+        </div>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <h3>🏆 AI Best Bid Recommendation</h3>
+
+                <p>
+                    Find the highest pending buyer offers for your
+                    crop listings and receive AI explanations
+                    to help evaluate available bids.
+                </p>
+
+                <a href="{{ url_for('farmer_ai_best_bids') }}"
+                   class="dashboard-link">
+                    View Best Bids
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <h3>📍 AI Best Market Recommendation</h3>
+
+                <p>
+                    Compare recorded market prices for your crop
+                    and receive AI guidance about available markets.
+                </p>
+
+                <a href="{{ url_for('farmer_ai_market_recommendation') }}"
+                   class="dashboard-link">
+                    Find Best Market
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <h3>📊 Market Price Intelligence</h3>
+
+                <p>
+                    Explore recorded crop prices and compare
+                    price information across available markets.
+                </p>
+
+                <a href="{{ url_for('market_prices') }}"
+                   class="dashboard-link">
+                    Explore Market Prices
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <h3>🔮 AI Crop Price Prediction</h3>
+
+                <p>
+                    Explore estimated crop price trends using
+                    the available price prediction feature.
+                </p>
+
+                <a href="{{ url_for('price_prediction') }}"
+                   class="dashboard-link">
+                    View Price Prediction
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <h3>🎁 Farmer Rewards</h3>
+
+                <p>
+                    Check your reward points, available discounts
+                    and rewards catalogue.
+                </p>
+
+                <a href="{{ url_for('farmer_rewards') }}"
+                   class="dashboard-link">
+                    View My Rewards
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <h3>🔔 Notifications</h3>
+
+                <p>
+                    View important updates and notifications
+                    related to your AgriConnect account.
+                </p>
+
+                <a href="{{ url_for('notifications') }}"
+                   class="dashboard-link">
+                    View Notifications
+                </a>
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <h2>🛒 Buyer Marketplace</h2>
+
+        
+<h2>🛒 Buyer Marketplace</h2>
+
+<a href="{{ url_for('marketplace') }}"
+   class="dashboard-link">
+    🛍️ Open AgriStore Marketplace
+</a>
+
+<a href="{{ url_for('view_cart') }}"
+   class="dashboard-link">
+    🛒 My Shopping Cart
+</a>
+
+<a href="{{ url_for('buyer_my_bids') }}"
+   class="dashboard-link">
+    📋 My Submitted Bids
+</a>
+
+        <a href="{{ url_for('market_prices') }}"
+           class="dashboard-link">
+            📊 Market Price Intelligence
+        </a>
+
+        <a href="{{ url_for('price_prediction') }}"
+           class="dashboard-link">
+            🤖 AI Crop Price Prediction
+        </a>
+
+        <a href="{{ url_for('ai_assistant') }}"
+           class="dashboard-link">
+            🤖 AI Farming Assistant
+        </a>
+
+        <a href="{{ url_for('notifications') }}"
+           class="dashboard-link">
+            🔔 Notifications
+        </a>
+
+        <p>Discover agricultural products directly from farmers.</p>
+
+        <form method="GET"
+              action="{{ url_for('buyer_dashboard') }}"
+              class="market-search">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search crops..."
+                value="{{ search|default('') }}">
+
+            <select name="quality">
+                <option value="">All Qualities</option>
+
+                <option value="Premium"
+                    {% if selected_quality|default('') == 'Premium' %}selected{% endif %}>
+                    Premium
+                </option>
+
+                <option value="Good"
+                    {% if selected_quality|default('') == 'Good' %}selected{% endif %}>
+                    Good
+                </option>
+
+                <option value="Standard"
+                    {% if selected_quality|default('') == 'Standard' %}selected{% endif %}>
+                    Standard
+                </option>
+            </select>
+
+            <button type="submit">Search Crops</button>
+
+            <a href="{{ url_for('buyer_dashboard') }}"
+               class="clear-filter">
+                Clear Filters
+            </a>
+
+        </form>
+
+    {% endif %}
+
+    <div class="feature-grid">
+
+        {% for crop in crops %}
+
+            <div class="feature-card">
+
+                <h3>🌱 {{ crop.crop_name }}</h3>
+
+                <p><strong>Quantity:</strong> {{ crop.quantity }} kg</p>
+
+                <p class="crop-price">
+                    ₹{{ crop.expected_price }} / kg
+                </p>
+
+                {% if crop.quality %}
+                    <p><strong>Quality:</strong> {{ crop.quality }}</p>
+                {% endif %}
+
+                {% if crop.harvest_date %}
+                    <p><strong>Harvest Date:</strong> {{ crop.harvest_date }}</p>
+                {% endif %}
+
+                {% if crop.description %}
+                    <p><strong>Description:</strong> {{ crop.description }}</p>
+                {% endif %}
+
+                {% if role == 'buyer' %}
+                    <p><strong>Farmer:</strong> {{ crop.farmer_name }}</p>
+                {% endif %}
+
+                <p><strong>Status:</strong> {{ crop.status }}</p>
+
+                {% if role == 'buyer' %}
+
+                    <form method="POST"
+                          action="{{ url_for('place_bid', listing_id=crop.id) }}"
+                          style="margin-top:18px;">
+
+                        <label style="display:block; margin-bottom:8px; font-weight:bold;">
+                            Your Bid Price (₹ per kg)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="bid_price"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Enter your offer"
+                            required
+                            style="width:100%; padding:12px; border:1px solid #ccc; border-radius:7px; margin-bottom:12px;">
+
+                        <button
+                            type="submit"
+                            style="width:100%; padding:12px; background:#176b45; color:white; border:none; border-radius:7px; font-weight:bold; cursor:pointer;">
+                            Place Bid
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-message">
+
+                {% if role == 'farmer' %}
+
+                    You haven't added any crops yet.
+                    Click Add New Crop to publish your first listing.
+
+                {% else %}
+
+                    No matching crops found.
+                    Try changing your search or filters.
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <br>
+
+    <a href="{{ url_for('home') }}" class="dashboard-link">
+        ← Back to Home
+    </a>
+
+</section>
+
+<footer>
+    AgriConnect AI | Smart Agriculture | Better Opportunities for Farmers
+</footer>
+
+</body>
+</html>

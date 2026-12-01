@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order | AgriConnect AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f4;
+            color: #26352c;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 35px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #123c2b;
+            margin-bottom: 12px;
+        }
+
+        .intro {
+            color: #68776d;
+            margin-bottom: 22px;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 200px;
+            padding: 13px;
+            border: 1px solid #ccd8cf;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button, .back-link {
+            background: #176b45;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 7px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        button:hover, .back-link:hover {
+            background: #104c31;
+        }
+
+        .message {
+            background: #fff1df;
+            color: #805018;
+            padding: 12px;
+            border-radius: 7px;
+            margin: 12px 0;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 22px;
+            background: #f5faf6;
+            border: 1px solid #dceade;
+            border-radius: 10px;
+        }
+
+        .result h2 {
+            color: #123c2b;
+            margin-bottom: 18px;
+        }
+
+        .result p {
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            background: #e1f3e6;
+            color: #176b45;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .result h3 {
+            margin: 22px 0 12px;
+            color: #176b45;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #dce5de;
+        }
+
+        .final-amount {
+            font-size: 20px;
+            color: #123c2b;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+
+            form {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🚚 Track Your Order</h1>
+
+    <p class="intro">
+        Enter your unique AgriConnect tracking ID to view your order details.
+    </p>
+
+    <form method="POST"
+          action="{{ url_for('track_order') }}">
+
+        <input
+            type="text"
+            name="tracking_code"
+            placeholder="Example: AGRI-ABC1234567"
+            value="{{ tracking_code }}"
+            required
+        >
+
+        <button type="submit">Track Order</button>
+
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if order %}
+
+        <div class="result">
+
+            <h2>📦 Order Details</h2>
+
+            <p>
+                <strong>Tracking ID:</strong>
+                {{ order.tracking_code }}
+            </p>
+
+            <p>
+                <strong>Order Status:</strong>
+                <span class="status">
+                    {{ order.order_status }}
+                </span>
+            </p>
+
+            <p>
+                <strong>Order Date:</strong>
+                {{ order.created_at }}
+            </p>
+
+            <h3>Purchased Products</h3>
+
+            {% for item in items %}
+                <div class="item">
+                    <span>
+                        {{ item.product_name }} × {{ item.quantity }}
+                    </span>
+
+                    <strong>
+                        ₹{{ "%.2f"|format(item.subtotal) }}
+                    </strong>
+                </div>
+            {% else %}
+                <p>No product details found for this order.</p>
+            {% endfor %}
+
+            <h3 class="final-amount">
+                Final Amount:
+                ₹{{ "%.2f"|format(order.final_amount) }}
+            </h3>
+
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('home') }}" class="back-link">
+        ← Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

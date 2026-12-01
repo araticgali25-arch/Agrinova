@@ -1,0 +1,960 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AgriConnect AI | Farmer Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f2f5f2;
+            color: #26332b;
+        }
+
+        header {
+            background: #174d35;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            font-size: 22px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #ffffff22;
+            padding: 10px 16px;
+            border-radius: 8px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #174d35, #278452);
+            color: white;
+            padding: 28px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+        }
+
+        .welcome h1 {
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            line-height: 1.6;
+        }
+
+        .chat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 5px 22px #0000000c;
+        }
+
+        .assistant-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #e8eee9;
+        }
+
+        .bot-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #e1f3e7;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        .status {
+            color: #23834d;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .messages {
+            min-height: 260px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .message {
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            max-width: 85%;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .bot-message {
+            background: #edf5ef;
+            margin-right: auto;
+        }
+
+        .user-message {
+            background: #174d35;
+            color: white;
+            margin-left: auto;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 12px;
+            border: 1px solid #d4ddd6;
+            border-radius: 8px;
+            background: white;
+            max-width: 100%;
+        }
+
+        .quick-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-bottom: 20px;
+        }
+
+        .quick-questions button {
+            border: 1px solid #cbded0;
+            background: #f5faf6;
+            color: #174d35;
+            padding: 10px 13px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .quick-questions button:hover {
+            background: #e1f3e7;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #question {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ccd8cf;
+            border-radius: 10px;
+            outline: none;
+            min-width: 0;
+        }
+
+        #question:focus {
+            border-color: #278452;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 13px 16px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .send-btn {
+            background: #174d35;
+            color: white;
+        }
+
+        .voice-btn {
+            background: #e5f1e8;
+            color: #174d35;
+        }
+
+        .speak-btn {
+            background: #e9efff;
+            color: #294d91;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .clear-btn {
+            background: #f2eeee;
+            color: #6b4141;
+        }
+
+        .stop-btn {
+            background: #ffe9e9;
+            color: #a22c2c;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .notice {
+            color: #6c786f;
+            font-size: 12px;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #a22c2c;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .voice-status {
+            color: #23834d;
+            font-size: 13px;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        @media(max-width: 650px) {
+            .input-area {
+                flex-wrap: wrap;
+            }
+
+            #question {
+                flex-basis: 100%;
+            }
+
+            .input-area .action-btn {
+                flex: 1;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .chat-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌾 AgriConnect AI</h2>
+    <a href="{{ url_for('home') }}">← Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    <section class="welcome">
+        <h1>AI Agricultural Agent</h1>
+
+        <p>
+            Your personal digital farming assistant.
+            Ask about crop listings, market prices, bids,
+            rewards and selling procedures.
+        </p>
+    </section>
+
+    <section class="chat-card">
+
+        <div class="assistant-info">
+
+            <div class="bot-icon">🤖</div>
+
+            <div>
+                <h3>AgriConnect Smart Assistant</h3>
+                <p class="status">● Ready to assist</p>
+            </div>
+
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite">
+
+            <div class="message bot-message">
+                Namaste! Welcome to AgriConnect AI.
+
+                I can help you with:
+
+                • Crop listing and selling
+                • Market prices and trends
+                • Buyer bids
+                • Farmer rewards and discounts
+                • Agricultural platform guidance
+
+                How can I help you today?
+            </div>
+
+            {% if answer %}
+
+            <div class="message user-message">
+                {{ question }}
+            </div>
+
+            <div class="message bot-message" id="initialAnswer">
+                {{ answer }}
+            </div>
+
+            {% endif %}
+
+            {% if error %}
+
+            <div class="error">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- LANGUAGE SELECTION -->
+
+        <div class="controls">
+
+            <label for="language">
+                <strong>Response language:</strong>
+            </label>
+
+            <select id="language">
+
+                <option value="English"
+                    {% if selected_language == "English" %}selected{% endif %}>
+                    English
+                </option>
+
+                <option value="Kannada"
+                    {% if selected_language == "Kannada" %}selected{% endif %}>
+                    ಕನ್ನಡ - Kannada
+                </option>
+
+                <option value="Hindi"
+                    {% if selected_language == "Hindi" %}selected{% endif %}>
+                    हिन्दी - Hindi
+                </option>
+
+                <option value="Telugu"
+                    {% if selected_language == "Telugu" %}selected{% endif %}>
+                    తెలుగు - Telugu
+                </option>
+
+                <option value="Tamil"
+                    {% if selected_language == "Tamil" %}selected{% endif %}>
+                    தமிழ் - Tamil
+                </option>
+
+                <option value="Malayalam"
+                    {% if selected_language == "Malayalam" %}selected{% endif %}>
+                    മലയാളം - Malayalam
+                </option>
+
+                <option value="Marathi"
+                    {% if selected_language == "Marathi" %}selected{% endif %}>
+                    मराठी - Marathi
+                </option>
+
+                <option value="Bengali"
+                    {% if selected_language == "Bengali" %}selected{% endif %}>
+                    বাংলা - Bengali
+                </option>
+
+                <option value="Gujarati"
+                    {% if selected_language == "Gujarati" %}selected{% endif %}>
+                    ગુજરાતી - Gujarati
+                </option>
+
+                <option value="Punjabi"
+                    {% if selected_language == "Punjabi" %}selected{% endif %}>
+                    ਪੰਜਾਬੀ - Punjabi
+                </option>
+
+                <option value="Urdu"
+                    {% if selected_language == "Urdu" %}selected{% endif %}>
+                    اردو - Urdu
+                </option>
+
+                <option value="Odia"
+                    {% if selected_language == "Odia" %}selected{% endif %}>
+                    ଓଡ଼ିଆ - Odia
+                </option>
+
+                <option value="Assamese"
+                    {% if selected_language == "Assamese" %}selected{% endif %}>
+                    অসমীয়া - Assamese
+                </option>
+
+                <option value="Nepali"
+                    {% if selected_language == "Nepali" %}selected{% endif %}>
+                    नेपाली - Nepali
+                </option>
+
+                <option value="Sanskrit"
+                    {% if selected_language == "Sanskrit" %}selected{% endif %}>
+                    संस्कृतम् - Sanskrit
+                </option>
+
+            </select>
+
+            <button
+                class="action-btn clear-btn"
+                type="button"
+                onclick="clearChat()">
+
+                Clear Chat
+
+            </button>
+
+        </div>
+
+        <!-- QUICK QUESTIONS -->
+
+        <p class="quick-title">Try asking:</p>
+
+        <div class="quick-questions">
+
+            <button type="button"
+                onclick="askQuestion('How can I list my crop?')">
+                How to list crops?
+            </button>
+
+            <button type="button"
+                onclick="askQuestion('Show me the highest bid for my crops.')">
+                Best available bid
+            </button>
+
+            <button type="button"
+                onclick="askQuestion('Explain my farmer reward points.')">
+                My reward points
+            </button>
+
+            <button type="button"
+                onclick="askQuestion('Explain the available market prices.')">
+                Market prices
+            </button>
+
+            <button type="button"
+                onclick="askQuestion('How can I sell my agricultural products?')">
+                Selling guidance
+            </button>
+
+        </div>
+
+        <!-- CHAT FORM -->
+
+        <form method="POST" id="chatForm">
+
+            <div class="input-area">
+
+                <input
+                    type="text"
+                    id="question"
+                    name="question"
+                    maxlength="1000"
+                    placeholder="Ask your farming question..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="action-btn voice-btn"
+                    id="voiceButton"
+                    onclick="startVoiceInput()"
+                    title="Speak your question">
+
+                    🎤 Voice
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="action-btn send-btn"
+                    id="sendButton">
+
+                    Send ➤
+
+                </button>
+
+            </div>
+
+            <input
+                type="hidden"
+                name="language"
+                id="hiddenLanguage"
+                value="{{ selected_language or 'English' }}"
+            >
+
+        </form>
+
+        <p class="voice-status" id="voiceStatus" aria-live="polite"></p>
+
+        <p class="notice">
+            AI responses are informational. Market records may be
+            historical or demonstration data. Verify prices and
+            selling conditions before making decisions.
+
+            Voice input and speech output depend on browser,
+            operating-system and language support.
+        </p>
+
+    </section>
+
+</div>
+
+<script>
+
+    // ------------------------------------------------
+    // ELEMENT REFERENCES
+    // ------------------------------------------------
+
+    const form = document.getElementById("chatForm");
+
+    const questionInput =
+        document.getElementById("question");
+
+    const messages =
+        document.getElementById("messages");
+
+    const languageSelect =
+        document.getElementById("language");
+
+    const hiddenLanguage =
+        document.getElementById("hiddenLanguage");
+
+    const sendButton =
+        document.getElementById("sendButton");
+
+    const voiceButton =
+        document.getElementById("voiceButton");
+
+    const voiceStatus =
+        document.getElementById("voiceStatus");
+
+
+    // ------------------------------------------------
+    // SUPPORTED VOICE LANGUAGES
+    // ------------------------------------------------
+
+    const voiceLanguages = {
+
+        "English": "en-IN",
+        "Kannada": "kn-IN",
+        "Hindi": "hi-IN",
+        "Telugu": "te-IN",
+        "Tamil": "ta-IN",
+        "Malayalam": "ml-IN",
+        "Marathi": "mr-IN",
+        "Bengali": "bn-IN",
+        "Gujarati": "gu-IN",
+        "Punjabi": "pa-IN",
+        "Urdu": "ur-IN",
+        "Odia": "or-IN",
+        "Assamese": "as-IN",
+        "Nepali": "ne-NP",
+        "Sanskrit": "sa-IN"
+
+    };
+
+
+    // ------------------------------------------------
+    // UPDATE SELECTED LANGUAGE
+    // ------------------------------------------------
+
+    languageSelect.addEventListener("change", function () {
+
+        hiddenLanguage.value = this.value;
+
+        window.speechSynthesis?.cancel();
+
+        voiceStatus.textContent =
+            "Selected language: " + this.value;
+
+    });
+
+
+    // ------------------------------------------------
+    // QUICK QUESTION BUTTONS
+    // ------------------------------------------------
+
+    function askQuestion(question) {
+
+        questionInput.value = question;
+
+        questionInput.focus();
+
+    }
+
+
+    // ------------------------------------------------
+    // FORM SUBMISSION
+    // ------------------------------------------------
+
+    form.addEventListener("submit", function (event) {
+
+        hiddenLanguage.value = languageSelect.value;
+
+        if (questionInput.value.trim() === "") {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        window.speechSynthesis?.cancel();
+
+        sendButton.disabled = true;
+
+        sendButton.textContent = "Processing...";
+
+    });
+
+
+    // ------------------------------------------------
+    // SPEAK BUTTON
+    // ------------------------------------------------
+
+    function addSpeakButton(element, text) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "action-btn speak-btn";
+
+        button.textContent = "🔊 Listen to answer";
+
+        button.addEventListener("click", function () {
+
+            speakAnswer(text);
+
+        });
+
+        element.appendChild(button);
+
+    }
+
+
+    // ------------------------------------------------
+    // TEXT TO SPEECH
+    // ------------------------------------------------
+
+    function speakAnswer(text) {
+
+        if (!("speechSynthesis" in window)) {
+
+            alert(
+                "Speech output is not supported by this browser."
+            );
+
+            return;
+
+        }
+
+        if (!text || !text.trim()) {
+
+            alert("There is no answer to read.");
+
+            return;
+
+        }
+
+        window.speechSynthesis.cancel();
+
+        const speech =
+            new SpeechSynthesisUtterance(text);
+
+        const selectedLanguage =
+            languageSelect.value;
+
+        speech.lang =
+            voiceLanguages[selectedLanguage] || "en-IN";
+
+        speech.rate = 0.9;
+
+        speech.pitch = 1;
+
+        const voices =
+            window.speechSynthesis.getVoices();
+
+        const matchingVoice = voices.find(function (voice) {
+
+            return voice.lang.toLowerCase() ===
+                speech.lang.toLowerCase();
+
+        });
+
+        if (matchingVoice) {
+
+            speech.voice = matchingVoice;
+
+        }
+
+        speech.onstart = function () {
+
+            voiceStatus.textContent =
+                "Speaking in " + selectedLanguage + "...";
+
+        };
+
+        speech.onend = function () {
+
+            voiceStatus.textContent =
+                "Speech completed.";
+
+        };
+
+        speech.onerror = function () {
+
+            voiceStatus.textContent =
+                "Speech could not be played. Check installed voices.";
+
+        };
+
+        window.speechSynthesis.speak(speech);
+
+    }
+
+
+    // ------------------------------------------------
+    // STOP SPEAKING
+    // ------------------------------------------------
+
+    function stopSpeaking() {
+
+        if ("speechSynthesis" in window) {
+
+            window.speechSynthesis.cancel();
+
+            voiceStatus.textContent =
+                "Speech stopped.";
+
+        }
+
+    }
+
+
+    // ------------------------------------------------
+    // VOICE INPUT
+    // ------------------------------------------------
+
+    function startVoiceInput() {
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+
+            alert(
+                "Voice recognition is not available in this browser. " +
+                "Try the latest Google Chrome."
+            );
+
+            return;
+
+        }
+
+        if (!navigator.onLine) {
+
+            alert(
+                "Please connect to the internet for voice recognition."
+            );
+
+            return;
+
+        }
+
+        const recognition =
+            new SpeechRecognition();
+
+        const selectedLanguage =
+            languageSelect.value;
+
+        recognition.lang =
+            voiceLanguages[selectedLanguage] || "en-IN";
+
+        recognition.interimResults = false;
+
+        recognition.maxAlternatives = 1;
+
+        recognition.continuous = false;
+
+
+        // MICROPHONE STARTED
+
+        recognition.onstart = function () {
+
+            voiceButton.disabled = true;
+
+            voiceButton.textContent =
+                "🔴 Listening...";
+
+            voiceStatus.textContent =
+                "Speak now in " + selectedLanguage;
+
+        };
+
+
+        // VOICE RECOGNITION RESULT
+
+        recognition.onresult = function (event) {
+
+            const spokenText =
+                event.results[0][0].transcript;
+
+            questionInput.value = spokenText;
+
+            questionInput.focus();
+
+            voiceStatus.textContent =
+                "Voice converted to text. Press Send to ask.";
+
+        };
+
+
+        // VOICE RECOGNITION ERROR
+
+        recognition.onerror = function (event) {
+
+            const errors = {
+
+                "not-allowed":
+                    "Microphone permission denied. Allow microphone access in Chrome.",
+
+                "service-not-allowed":
+                    "Browser speech recognition service is unavailable.",
+
+                "no-speech":
+                    "No speech detected. Please try again.",
+
+                "network":
+                    "Voice recognition network error. Check your internet connection.",
+
+                "language-not-supported":
+                    "Voice recognition is not available for this language.",
+
+                "audio-capture":
+                    "No working microphone was detected."
+
+            };
+
+            voiceStatus.textContent =
+                errors[event.error] ||
+                "Voice recognition failed: " + event.error;
+
+        };
+
+
+        // MICROPHONE STOPPED
+
+        recognition.onend = function () {
+
+            voiceButton.disabled = false;
+
+            voiceButton.textContent = "🎤 Voice";
+
+        };
+
+
+        // START RECOGNITION
+
+        try {
+
+            recognition.start();
+
+        } catch (error) {
+
+            voiceButton.disabled = false;
+
+            voiceButton.textContent = "🎤 Voice";
+
+            voiceStatus.textContent =
+                "Could not start microphone. Try again.";
+
+        }
+
+    }
+
+
+    // ------------------------------------------------
+    // CLEAR CHAT
+    // ------------------------------------------------
+
+    function clearChat() {
+
+        stopSpeaking();
+
+        if (confirm("Clear the displayed chat?")) {
+
+            window.location.href =
+                "{{ url_for('ai_assistant') }}";
+
+        }
+
+    }
+
+
+    // ------------------------------------------------
+    // ADD SPEAK BUTTON TO INITIAL ANSWER
+    // ------------------------------------------------
+
+    const initialAnswer =
+        document.getElementById("initialAnswer");
+
+    if (initialAnswer) {
+
+        addSpeakButton(
+            initialAnswer,
+            initialAnswer.textContent
+        );
+
+    }
+
+
+    // ------------------------------------------------
+    // SCROLL TO LATEST MESSAGE
+    // ------------------------------------------------
+
+    messages.scrollTop =
+        messages.scrollHeight;
+
+</script>
+
+</body>
+</html>

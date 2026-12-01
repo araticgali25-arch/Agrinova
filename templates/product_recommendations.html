@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Product Recommendations | AgriConnect</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6f4;
+            color: #24332b;
+        }
+
+        header {
+            background: #183d32;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 14px #0000000c;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 17px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button {
+            background: #28734d;
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 15px;
+        }
+
+        .product {
+            border: 1px solid #e1e9e2;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 14px 0;
+        }
+
+        .price {
+            color: #28734d;
+            font-weight: bold;
+        }
+
+        .flash {
+            padding: 12px;
+            background: #fff2d6;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .ai-result {
+            white-space: pre-wrap;
+            line-height: 1.7;
+            background: #f1f8f2;
+            padding: 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>🌾 AgriConnect</h2>
+    <nav>
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <a href="{{ url_for('home') }}">Home</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>🤖 AI Agricultural Product Advisor</h1>
+    <p>Find products that match your crop, requirements and budget.</p>
+
+    <div class="card">
+
+        <h2>Tell us about your farming needs</h2>
+
+        <form method="POST">
+
+            <label for="crop">Crop Name</label>
+            <input
+                type="text"
+                id="crop"
+                name="crop"
+                placeholder="Example: Rice, Maize, Cotton"
+                value="{{ crop }}"
+                required
+            >
+
+            <label for="category">Product Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select category</option>
+                {% for category in categories %}
+                <option value="{{ category }}"
+                    {% if selected_category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label for="budget">Your Budget (₹)</label>
+            <input
+                type="number"
+                id="budget"
+                name="budget"
+                min="1"
+                step="1"
+                placeholder="Example: 3000"
+                value="{{ budget }}"
+                required
+            >
+
+            <label for="requirement">What do you need?</label>
+            <textarea
+                id="requirement"
+                name="requirement"
+                placeholder="Describe your farming requirement..."
+                required
+            >{{ requirement }}</textarea>
+
+            <button type="submit">Get AI Recommendations</button>
+
+        </form>
+
+    </div>
+
+    {% if recommended_products is not none %}
+
+    <div class="card">
+        <h2>🌱 Recommended Products</h2>
+
+        {% if recommended_products %}
+
+            {% for product in recommended_products %}
+            <div class="product">
+
+                <h3>{{ product.product_name }}</h3>
+
+                <p>{{ product.description }}</p>
+
+                <p class="price">
+                    Price: ₹{{ "%.2f"|format(product.price) }}
+                </p>
+
+                <p>Company: {{ product.company_name }}</p>
+                <p>Available stock: {{ product.stock }}</p>
+
+                <a href="{{ url_for('marketplace') }}">
+                    View in Marketplace
+                </a>
+
+            </div>
+            {% endfor %}
+
+        {% else %}
+            <p>No matching products were found within your budget.</p>
+        {% endif %}
+    </div>
+
+    {% endif %}
+
+    {% if ai_advice %}
+    <div class="card">
+        <h2>💡 AI Farming Advice</h2>
+        <div class="ai-result">{{ ai_advice }}</div>
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>

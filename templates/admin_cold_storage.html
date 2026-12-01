@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Cold Storage Approval</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5f9;
+            color: #14213d;
+        }
+
+        header {
+            background: #14213d;
+            color: white;
+            padding: 22px 6%;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .facility {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+
+        .facility h3 {
+            margin-top: 0;
+        }
+
+        .details {
+            line-height: 1.8;
+            color: #475569;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .Pending { color: #b45309; }
+        .Approved { color: #15803d; }
+        .Rejected { color: #b91c1c; }
+
+        button {
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 8px 8px 0 0;
+        }
+
+        .approve {
+            background: #15803d;
+            color: white;
+        }
+
+        .reject {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>AgriConnect AI — Admin Panel</h2>
+    <p>Cold Storage Facility Review</p>
+</header>
+
+<main>
+    <h2>Facility Submissions</h2>
+
+    {% if facilities %}
+        {% for facility in facilities %}
+        <section class="facility">
+
+            <h3>{{ facility.facility_name }}</h3>
+
+            <div class="details">
+                <strong>District:</strong> {{ facility.district }}<br>
+                <strong>Address:</strong> {{ facility.address }}<br>
+                <strong>Supported Crops:</strong> {{ facility.supported_crops }}<br>
+                <strong>Total Capacity:</strong> {{ facility.total_capacity }} kg<br>
+                <strong>Available Capacity:</strong> {{ facility.available_capacity }} kg<br>
+                <strong>Price:</strong> ₹{{ facility.price_per_kg_day }} per kg/day<br>
+                <strong>Contact:</strong> {{ facility.contact or "Not provided" }}<br>
+                <strong>Status:</strong>
+                <span class="status {{ facility.status }}">
+                    {{ facility.status }}
+                </span>
+            </div>
+
+            {% if facility.status == "Pending" %}
+            <form method="POST"
+                  action="{{ url_for('review_cold_storage',
+                  facility_id=facility.id, action='approve') }}"
+                  style="display:inline;">
+                <button class="approve" type="submit">Approve</button>
+            </form>
+
+            <form method="POST"
+                  action="{{ url_for('review_cold_storage',
+                  facility_id=facility.id, action='reject') }}"
+                  style="display:inline;">
+                <button class="reject" type="submit">Reject</button>
+            </form>
+            {% endif %}
+
+        </section>
+        {% endfor %}
+    {% else %}
+        <div class="empty">
+            No facility submissions found.
+        </div>
+    {% endif %}
+</main>
+
+</body>
+</html>

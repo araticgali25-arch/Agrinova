@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | AgriConnect AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="auth-container">
+    <div class="auth-card">
+
+        <h1>Welcome Back!</h1>
+        <p>Login to AgriConnect AI</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>Mobile Number</label>
+            <input type="tel" name="mobile"
+                   placeholder="Enter mobile number"
+                   maxlength="10" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Enter password" required>
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p>New farmer?
+            <a href="{{ url_for('register', role='farmer') }}">
+                Register free
+            </a>
+        </p>
+
+        <p>New buyer?
+            <a href="{{ url_for('register', role='buyer') }}">
+                Create buyer account
+            </a>
+        </p>
+
+        <a href="/">Back to Home</a>
+
+    </div>
+</div>
+
+</body>
+</html>

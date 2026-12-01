@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriConnect - Invoice</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        .invoice {
+            max-width: 850px;
+            margin: auto;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #166534;
+            margin: 0 0 8px;
+        }
+
+        .invoice-number {
+            text-align: right;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .details p {
+            margin: 7px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .totals {
+            max-width: 350px;
+            margin: 25px 0 0 auto;
+        }
+
+        .totals p {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .final {
+            border-top: 2px solid #166534;
+            padding-top: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #166534;
+        }
+
+        .note {
+            margin-top: 30px;
+            padding: 15px;
+            background: #fff7ed;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        button, .back {
+            display: inline-block;
+            padding: 12px 22px;
+            margin: 5px;
+            border: none;
+            border-radius: 7px;
+            background: #166534;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .back {
+            background: #334155;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .invoice {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 15px;
+            }
+
+            .actions {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .invoice {
+                padding: 20px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .invoice-number {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="invoice">
+
+    <div class="header">
+        <div>
+            <h1>AgriConnect AI</h1>
+            <p>Farmer-to-Market Digital Platform</p>
+            <p>Order Invoice</p>
+        </div>
+
+        <div class="invoice-number">
+            <h2>INVOICE</h2>
+            <strong>{{ invoice_number }}</strong>
+            <p>Order ID: #{{ order.id }}</p>
+        </div>
+    </div>
+
+    <div class="details">
+        <div>
+            <h3>Order Information</h3>
+            <p><strong>Tracking ID:</strong> {{ order.tracking_code }}</p>
+            <p><strong>Order Date:</strong> {{ order.created_at or "Not available" }}</p>
+            <p><strong>Order Status:</strong> {{ order.order_status }}</p>
+        </div>
+
+        <div>
+            <h3>Payment Information</h3>
+            <p><strong>Payment Method:</strong> {{ order.payment_method }}</p>
+            <p><strong>Payment Status:</strong> {{ order.payment_status }}</p>
+        </div>
+    </div>
+
+    <h3>Purchased Products</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th class="right">Subtotal</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td>₹{{ "%.2f"|format(item.unit_price|float) }}</td>
+                <td>{{ item.quantity }}</td>
+                <td class="right">
+                    ₹{{ "%.2f"|format(item.subtotal|float) }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="totals">
+        <p>
+            <span>Subtotal</span>
+            <strong>₹{{ "%.2f"|format(order.total_amount|float) }}</strong>
+        </p>
+
+        <p>
+            <span>Total Discount</span>
+            <strong>- ₹{{ "%.2f"|format(order.discount_amount|float) }}</strong>
+        </p>
+
+        <p>
+            <span>Reward Points Used</span>
+            <strong>{{ order.points_used }}</strong>
+        </p>
+
+        <p class="final">
+            <span>Final Amount</span>
+            <span>₹{{ "%.2f"|format(order.final_amount|float) }}</span>
+        </p>
+    </div>
+
+    <div class="note">
+        <strong>Note:</strong>
+        This invoice records your AgriConnect order.
+        Payment status is displayed as recorded in the order.
+        This is a demo invoice, not a GST tax invoice.
+    </div>
+
+    <div class="actions">
+        <button onclick="window.print()">Print / Save as PDF</button>
+        <a class="back" href="{{ url_for('track_order') }}">
+            Track Order
+        </a>
+        <a class="back" href="{{ url_for('buyer_dashboard') }}">
+    Dashboard
+</a>
+    </div>
+
+</div>
+
+</body>
+</html>

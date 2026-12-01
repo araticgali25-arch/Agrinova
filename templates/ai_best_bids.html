@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Best Bid Recommendations | AgriConnect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f5;
+            color: #24332a;
+        }
+
+        header {
+            background: #153d2b;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        header h1 {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        header p {
+            color: #d8e9dd;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .intro {
+            margin-bottom: 22px;
+            line-height: 1.7;
+        }
+
+        .ai-box {
+            background: #eaf6ee;
+            border: 1px solid #b7dfc3;
+            border-left: 5px solid #23834b;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .ai-box h2 {
+            color: #176437;
+            margin-bottom: 12px;
+        }
+
+        .ai-analysis {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .bid-card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 18px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            border: 1px solid #e2e9e4;
+        }
+
+        .bid-card h2 {
+            color: #176437;
+            margin-bottom: 15px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .detail {
+            background: #f5f8f5;
+            padding: 13px;
+            border-radius: 8px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #52645a;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .detail span {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .highest {
+            color: #168044;
+        }
+
+        .note {
+            background: #fff8e8;
+            padding: 13px;
+            border-radius: 8px;
+            color: #76551c;
+            line-height: 1.6;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            background: #176437;
+            color: white;
+        }
+
+        .btn.secondary {
+            background: #344b3c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: #718078;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AgriConnect AI – Best Bid Recommendations</h1>
+    <p>Understand the highest pending offers for your crops</p>
+</header>
+
+<main class="container">
+
+    <div class="intro">
+        <h2>AI Bid Recommendation Dashboard</h2>
+        <p>
+            View the highest pending bid for each of your crop listings.
+            Gemini AI explains the available offers to help you make
+            an informed selling decision.
+        </p>
+    </div>
+
+    {% if ai_analysis %}
+    <section class="ai-box">
+        <h2>AgriConnect Gemini AI Analysis</h2>
+        <div class="ai-analysis">{{ ai_analysis }}</div>
+    </section>
+    {% endif %}
+
+    {% if best_bids %}
+
+        {% for bid in best_bids %}
+
+        <section class="bid-card">
+
+            <h2>{{ bid.crop_name }}</h2>
+
+            <div class="details">
+
+                <div class="detail">
+                    <strong>Crop Quantity</strong>
+                    <span>{{ bid.quantity }}</span>
+                </div>
+
+                <div class="detail">
+                    <strong>Your Expected Price</strong>
+                    <span>₹{{ bid.expected_price }}</span>
+                </div>
+
+                <div class="detail">
+                    <strong>Highest Pending Bid</strong>
+                    <span class="highest">₹{{ bid.bid_price }}</span>
+                </div>
+
+                <div class="detail">
+                    <strong>Buyer Name</strong>
+                    <span>{{ bid.buyer_name }}</span>
+                </div>
+
+                <div class="detail">
+                    <strong>Bid Status</strong>
+                    <span>{{ bid.bid_status }}</span>
+                </div>
+
+                <div class="detail">
+                    <strong>Crop Listing Status</strong>
+                    <span>{{ bid.crop_status }}</span>
+                </div>
+
+            </div>
+
+            <div class="note">
+                This is currently the highest pending offer for this crop
+                listing. It has not been accepted automatically.
+                Review the buyer and payment terms before making a decision.
+            </div>
+
+        </section>
+
+        {% endfor %}
+
+    {% else %}
+
+        <section class="empty">
+            <h2>No Pending Bids Available</h2>
+            <p>
+                You do not currently have any pending bids on your crop listings.
+                Once buyers place bids, the recommendations will appear here.
+            </p>
+        </section>
+
+    {% endif %}
+
+    <div class="actions">
+        <a href="{{ url_for('farmer_bids') }}" class="btn">
+            View All Bids
+        </a>
+
+        <a href="{{ url_for('home') }}" class="btn secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+</main>
+
+<footer>
+    AgriConnect AI | Supporting Farmers with Smarter Decisions
+</footer>
+
+</body>
+</html>

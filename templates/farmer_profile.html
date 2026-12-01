@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Profile | AgriConnect AI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6f4;
+            color: #26352c;
+        }
+
+        header {
+            background: #123c2b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        main {
+            width: min(720px, 92%);
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #123c2b;
+        }
+
+        .message {
+            background: #e3f5e8;
+            color: #176b45;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 16px;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: grid;
+            gap: 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd8cf;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 7px;
+            background: #176b45;
+            color: white;
+            padding: 13px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #104c31;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>AgriConnect AI</strong>
+        <a href="{{ url_for('farmer_dashboard') }}">Dashboard</a>
+    </header>
+
+    <main>
+        <h1>Farmer Profile</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <label>
+                Village
+                <input type="text" name="village" value="{{ profile.village if profile else '' }}" required>
+            </label>
+
+            <label>
+                District
+                <input type="text" name="district" value="{{ profile.district if profile else '' }}" required>
+            </label>
+
+            <label>
+                State
+                <input type="text" name="state" value="{{ profile.state if profile else '' }}" required>
+            </label>
+
+            <label>
+                Main Crop
+                <input type="text" name="main_crop" value="{{ profile.main_crop if profile else '' }}" required>
+            </label>
+
+            <label>
+                Land Area (acres)
+                <input type="number" name="land_area" min="0.01" step="0.01" value="{{ profile.land_area if profile else '' }}" required>
+            </label>
+
+            <label>
+                Experience (years)
+                <input type="number" name="experience_years" min="0" max="100" step="1" value="{{ profile.experience_years if profile else '' }}" required>
+            </label>
+
+            <button type="submit">
+                {{ "Update Profile" if profile else "Complete Profile" }}
+            </button>
+        </form>
+    </main>
+</body>
+</html>

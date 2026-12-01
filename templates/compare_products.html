@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Products | AgriConnect</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6f4;
+            color: #24332b;
+        }
+
+        header {
+            background: #183d32;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px #0000000c;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+        }
+
+        button {
+            background: #28734d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        th, td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #183d32;
+            color: white;
+        }
+
+        .recommendation {
+            background: #e9f6ec;
+            padding: 18px;
+            border-radius: 9px;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 650px) {
+            .table-wrap { overflow-x: auto; }
+            table { min-width: 600px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌾 AgriConnect</h2>
+    <nav>
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <a href="{{ url_for('home') }}">Home</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <h1>⚖️ Product Comparison</h1>
+    <p>Compare agricultural products before making a purchase.</p>
+
+    <div class="card">
+
+        <form method="POST">
+
+            <label><strong>Select First Product</strong></label>
+
+            <select name="product1" required>
+                <option value="">Choose Product</option>
+                {% for product in products %}
+                <option value="{{ product.id }}"
+                    {% if selected1|string == product.id|string %}selected{% endif %}>
+                    {{ product.product_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label><strong>Select Second Product</strong></label>
+
+            <select name="product2" required>
+                <option value="">Choose Product</option>
+                {% for product in products %}
+                <option value="{{ product.id }}"
+                    {% if selected2|string == product.id|string %}selected{% endif %}>
+                    {{ product.product_name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Compare Products</button>
+
+        </form>
+
+    </div>
+
+    {% if comparison %}
+
+    <div class="card">
+
+        <h2>Comparison Results</h2>
+
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>Feature</th>
+                    <th>{{ comparison[0].product_name }}</th>
+                    <th>{{ comparison[1].product_name }}</th>
+                </tr>
+
+                <tr>
+                    <td>Category</td>
+                    <td>{{ comparison[0].category }}</td>
+                    <td>{{ comparison[1].category }}</td>
+                </tr>
+
+                <tr>
+                    <td>Price</td>
+                    <td>₹{{ "%.2f"|format(comparison[0].price) }}</td>
+                    <td>₹{{ "%.2f"|format(comparison[1].price) }}</td>
+                </tr>
+
+                <tr>
+                    <td>Company</td>
+                    <td>{{ comparison[0].company_name }}</td>
+                    <td>{{ comparison[1].company_name }}</td>
+                </tr>
+
+                <tr>
+                    <td>Available Stock</td>
+                    <td>{{ comparison[0].stock }}</td>
+                    <td>{{ comparison[1].stock }}</td>
+                </tr>
+
+                <tr>
+                    <td>Company Discount</td>
+                    <td>{{ comparison[0].discount_percent }}%</td>
+                    <td>{{ comparison[1].discount_percent }}%</td>
+                </tr>
+
+                <tr>
+                    <td>Farmer Discount</td>
+                    <td>{{ comparison[0].farmer_discount_percent }}%</td>
+                    <td>{{ comparison[1].farmer_discount_percent }}%</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="recommendation">
+            <h3>💡 Price Recommendation</h3>
+            <p>{{ recommendation }}</p>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

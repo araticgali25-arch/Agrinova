@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Activities | AgriConnect AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f2f6f3;
+            padding: 30px 15px;
+            color: #26352c;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #176b43;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #66736a;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .reward {
+            background: #e6f6eb;
+            color: #176b43;
+            padding: 15px;
+            border-radius: 9px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            display: block;
+            border: 1px solid #d5dfd7;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #f0f8f2;
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background: #176b43;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #8ca997;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            color: #176b43;
+            background: #e6f6eb;
+            border-radius: 8px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 22px;
+            color: #176b43;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Farmer Knowledge Activities</h1>
+
+    <p class="description">
+        Participate in agricultural learning activities,
+        improve your farming knowledge and earn loyalty points.
+    </p>
+
+    <div class="reward">
+        Complete this quiz and earn 10 reward points!
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if completed %}
+
+        <h2>Activity Completed!</h2>
+        <p class="description">
+            You have already completed this quiz and received
+            your 10 reward points.
+        </p>
+
+    {% else %}
+
+        <form method="POST">
+
+            <p class="question">
+                What should farmers do before storing harvested
+                grains to reduce moisture-related spoilage?
+            </p>
+
+            <label class="option">
+                <input type="radio" name="answer"
+                       value="store_wet" required>
+                Store the grains immediately while wet
+            </label>
+
+            <label class="option">
+                <input type="radio" name="answer"
+                       value="dry_grains">
+                Dry the grains properly
+            </label>
+
+            <label class="option">
+                <input type="radio" name="answer"
+                       value="add_water">
+                Add more water to the grains
+            </label>
+
+            <label class="option">
+                <input type="radio" name="answer"
+                       value="leave_open">
+                Leave the grains uncovered outdoors
+            </label>
+
+            <button type="submit">
+                Submit Answer
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <a href="{{ url_for('farmer_dashboard') }}" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

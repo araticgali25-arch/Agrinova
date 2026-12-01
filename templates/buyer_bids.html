@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Bids | AgriConnect AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f4;
+            color: #26352c;
+        }
+
+        header {
+            background: #123c2b;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #f5a623;
+        }
+
+        .logout {
+            background: #f5a623;
+            color: #183b2c;
+            padding: 11px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        h1 {
+            color: #123c2b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #68776d;
+            margin-bottom: 25px;
+        }
+
+        .bid-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 20px;
+        }
+
+        .bid-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #e2eae4;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+        }
+
+        .bid-card h2 {
+            color: #176b45;
+            margin-bottom: 15px;
+        }
+
+        .bid-card p {
+            margin: 12px 0;
+            line-height: 1.5;
+            color: #56645a;
+        }
+
+        .price {
+            color: #176b45 !important;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #edf2ee;
+            font-weight: bold;
+        }
+
+        .accepted {
+            background: #d8f3df;
+            color: #176b45;
+        }
+
+        .rejected {
+            background: #fde1df;
+            color: #b52b25;
+        }
+
+        .pending {
+            background: #fff0ce;
+            color: #946200;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            background: #176b45;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            grid-column: 1 / -1;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                width: 92%;
+            }
+
+            header {
+                padding: 16px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🌾 AgriConnect <span>AI</span></div>
+    <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+</header>
+
+<main class="container">
+
+    <h1>📋 My Submitted Bids</h1>
+
+    <p class="subtitle">
+        Track the offers you have submitted to farmers.
+    </p>
+
+    <div class="bid-grid">
+
+        {% for bid in bids %}
+
+            <div class="bid-card">
+
+                <h2>{{ bid.crop_name }}</h2>
+
+                <p>
+                    <strong>Farmer:</strong>
+                    {{ bid.farmer_name }}
+                </p>
+
+                <p>
+                    <strong>Quantity:</strong>
+                    {{ bid.quantity }} kg
+                </p>
+
+                <p class="price">
+                    ₹{{ bid.bid_price }} / kg
+                </p>
+
+                <p>
+                    <strong>Bid Date:</strong>
+                    {{ bid.bid_date }}
+                </p>
+
+                <p>
+                    <strong>Bid Status:</strong>
+
+                    <span class="status
+                        {% if bid.bid_status == 'Accepted' %}accepted
+                        {% elif bid.bid_status == 'Rejected' %}rejected
+                        {% else %}pending{% endif %}">
+                        {{ bid.bid_status }}
+                    </span>
+                </p>
+
+                <p>
+                    <strong>Crop Status:</strong>
+                    {{ bid.crop_status }}
+                </p>
+
+                {% if bid.bid_status == 'Accepted' %}
+                    <p>Your offer has been accepted by the farmer.</p>
+                {% elif bid.bid_status == 'Rejected' %}
+                    <p>Your offer was not accepted.</p>
+                {% else %}
+                    <p>Your offer is waiting for the farmer's response.</p>
+                {% endif %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                <h3>You haven't placed any bids yet.</h3>
+                <p>Visit the marketplace to make your first offer.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{{ url_for('buyer_dashboard') }}" class="back">
+        ← Back to Marketplace
+    </a>
+
+</main>
+
+</body>
+</html>

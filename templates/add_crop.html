@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Crop | AgriConnect AI</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>Add Your Crop</h2>
+            <p>Enter your crop details to reach buyers directly.</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <p class="message">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+                <label>Crop Name</label>
+                <input type="text" name="crop_name"
+                       placeholder="Example: Rice" required>
+
+                <label>Quantity (in kg)</label>
+                <input type="number" name="quantity"
+                       min="0.01" step="0.01" required>
+
+                <label>Crop Quality</label>
+                <select name="quality" required>
+                    <option value="">Select quality</option>
+                    <option value="Premium">Premium</option>
+                    <option value="Good">Good</option>
+                    <option value="Standard">Standard</option>
+                </select>
+
+                <label>Expected Price (₹ per kg)</label>
+                <input type="number" name="expected_price"
+                       min="0.01" step="0.01" required>
+
+                <label>Harvest Date</label>
+                <input type="date" name="harvest_date"
+                       min="{{ today }}" required>
+
+                <label>Description</label>
+                <textarea name="description"
+                          placeholder="Enter additional crop details"
+                          rows="4"></textarea>
+
+                <button type="submit">Publish Crop</button>
+            </form>
+
+            <p>
+                <a href="{{ url_for('farmer_dashboard') }}">
+                    Back to Dashboard
+                </a>
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

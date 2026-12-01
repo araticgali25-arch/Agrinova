@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Crop Price Prediction | AgriConnect AI</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6f4;
+            color: #26352c;
+        }
+
+        header {
+            background: #123d2b;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header a {
+            color: white;
+            background: #e99b38;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .intro {
+            margin-bottom: 25px;
+        }
+
+        .intro h1 {
+            color: #164b32;
+            margin-bottom: 10px;
+        }
+
+        .notice {
+            background: #fff4dc;
+            border-left: 5px solid #e99b38;
+            padding: 15px;
+            border-radius: 6px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .selection, .chart-box, .result-box, .trend-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        select {
+            width: 100%;
+            max-width: 350px;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            display: block;
+            padding: 13px 24px;
+            border: none;
+            background: #176b45;
+            color: white;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #104d31;
+        }
+
+        .chart-area {
+            height: 350px;
+            position: relative;
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .forecast-card {
+            background: #eef5ef;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .forecast-card h3 {
+            color: #52645a;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .forecast-card p {
+            font-size: 25px;
+            font-weight: bold;
+            color: #176b45;
+        }
+
+        .trend-status {
+            font-size: 21px;
+            font-weight: bold;
+            color: #176b45;
+            margin-top: 12px;
+        }
+
+        .muted {
+            color: #718077;
+            line-height: 1.6;
+        }
+
+        #chartError {
+            color: #c0392b;
+            margin-top: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718077;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                width: 94%;
+            }
+
+            .chart-area {
+                height: 280px;
+            }
+
+            .selection, .chart-box, .result-box, .trend-box {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🌾 AgriConnect AI</h2>
+    <a href="{{ url_for('home') }}">Home</a>
+</header>
+
+<main class="container">
+
+    <section class="intro">
+        <h1>🤖 AI Crop Price Prediction</h1>
+        <p>
+            Explore historical crop prices and estimated future
+            price movements using market records.
+        </p>
+    </section>
+
+    <div class="notice">
+        <strong>Demo Prediction Notice:</strong>
+        This prototype uses illustrative historical market records
+        and simple linear regression. Predictions are estimates,
+        not verified live market forecasts or guaranteed prices.
+    </div>
+
+    <!-- CROP SELECTION -->
+
+    <section class="selection">
+
+        <h2 style="margin-bottom:18px;">Select Your Crop</h2>
+
+        <form method="GET" action="{{ url_for('price_prediction') }}">
+
+            <label for="crop">Choose Crop</label>
+
+            <select name="crop" id="crop">
+
+                {% for crop in crop_prices.keys() %}
+
+                <option value="{{ crop }}"
+                    {% if crop == selected_crop %}selected{% endif %}>
+                    {{ crop }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Predict Crop Price</button>
+
+        </form>
+
+    </section>
+
+    <!-- PRICE MOVEMENT -->
+
+    <section class="trend-box">
+
+        <h2>📊 Expected Price Movement</h2>
+
+        <p class="trend-status">
+            {{ price_trend }}
+        </p>
+
+        <p class="muted" style="margin-top:10px;">
+            This movement is calculated from the historical
+            price trend and estimated future prices.
+        </p>
+
+    </section>
+
+    <!-- PRICE CHART -->
+
+    <section class="chart-box">
+
+        <h2 style="margin-bottom:20px;">
+            {{ selected_crop }} Price Trend
+        </h2>
+
+        <p class="muted" style="margin-bottom:15px;">
+            Historical and estimated prices in ₹ per quintal.
+        </p>
+
+        <div class="chart-area">
+            <canvas id="predictionChart"></canvas>
+        </div>
+
+        <p id="chartError"></p>
+
+    </section>
+
+    <!-- FORECAST CARDS -->
+
+    <section class="result-box">
+
+        <h2>📈 Estimated Prices for the Next 3 Months</h2>
+
+        <p class="muted" style="margin-top:10px;">
+            Estimated prices are displayed in ₹ per quintal.
+        </p>
+
+        <div class="forecast-grid">
+
+            {% for i in range(forecast_labels|length) %}
+
+            <div class="forecast-card">
+
+                <h3>{{ forecast_labels[i] }}</h3>
+
+                <p>
+                    ₹{{ "%.2f"|format(forecast_prices[i]) }}
+                </p>
+
+                <small>Estimated price per quintal</small>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    AgriConnect AI | Smart Agriculture Marketplace
+</footer>
+
+<!-- CHART DATA -->
+
+<script id="predictionData" type="application/json">
+{
+    "historyLabels": {{ history_labels | tojson }},
+    "historyPrices": {{ historical_prices | tojson }},
+    "forecastLabels": {{ forecast_labels | tojson }},
+    "forecastPrices": {{ forecast_prices | tojson }}
+}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const errorElement = document.getElementById("chartError");
+    const dataElement = document.getElementById("predictionData");
+    const canvas = document.getElementById("predictionChart");
+
+    if (!dataElement || !canvas) {
+        errorElement.textContent = "Chart elements are missing.";
+        return;
+    }
+
+    if (typeof Chart === "undefined") {
+        errorElement.textContent =
+            "Chart library could not load. Check your internet connection.";
+        return;
+    }
+
+    let data;
+
+    try {
+        data = JSON.parse(dataElement.textContent);
+    } catch (error) {
+        errorElement.textContent = "Unable to load prediction data.";
+        return;
+    }
+
+    if (!data.historyPrices || data.historyPrices.length === 0) {
+        errorElement.textContent = "No historical prices available.";
+        return;
+    }
+
+    const labels = data.historyLabels.concat(data.forecastLabels);
+
+    const historical = [
+        ...data.historyPrices,
+        null,
+        null,
+        null
+    ];
+
+    const forecast = [
+        ...Array(Math.max(0, data.historyPrices.length - 1)).fill(null),
+        data.historyPrices[data.historyPrices.length - 1],
+        ...data.forecastPrices
+    ];
+
+    new Chart(canvas, {
+
+        type: "line",
+
+        data: {
+            labels: labels,
+
+            datasets: [
+                {
+                    label: "Historical Price (₹/quintal)",
+                    data: historical,
+                    borderColor: "#176b45",
+                    backgroundColor: "rgba(23,107,69,0.12)",
+                    borderWidth: 3,
+                    pointRadius: 5,
+                    tension: 0.3
+                },
+
+                {
+                    label: "Estimated Price (₹/quintal)",
+                    data: forecast,
+                    borderColor: "#e99b38",
+                    backgroundColor: "rgba(233,155,56,0.10)",
+                    borderWidth: 3,
+                    borderDash: [7, 5],
+                    pointRadius: 5,
+                    tension: 0.3
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "top"
+                }
+            },
+
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: "Recorded and Forecast Dates"
+                    }
+                },
+
+                y: {
+                    beginAtZero: false,
+                    title: {
+                        display: true,
+                        text: "Price per quintal (₹)"
+                    }
+                }
+            }
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>
